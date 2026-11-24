@@ -12,7 +12,7 @@ import jakarta.inject.Inject;
 public class WorkerPushNotifier {
 
     @Inject
-    @Push
+    @Push(channel = "workers")
     private PushContext workers;
 
     public void onWorkersChanged(@Observes(during = TransactionPhase.AFTER_SUCCESS) WorkersChanged event) {
