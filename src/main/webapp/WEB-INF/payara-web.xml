@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<payara-web-app>
+    <security-role-mapping>
+        <role-name>USER</role-name>
+        <group-name>user</group-name>
+    </security-role-mapping>
+
+    <security-role-mapping>
+        <role-name>ADMIN</role-name>
+        <group-name>admin</group-name>
+    </security-role-mapping>
+</payara-web-app>
+

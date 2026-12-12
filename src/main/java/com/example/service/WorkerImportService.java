@@ -3,9 +3,11 @@ package com.example.service;
 import com.example.dto.WorkerImportRow;
 import com.example.entity.*;
 import com.example.exception.InvalidOperationException;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+@ApplicationScoped
 public class WorkerImportService {
 
     @Inject
