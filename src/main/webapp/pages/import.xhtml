@@ -1,0 +1,22 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">Импорт работников</ui:define>
+
+    <ui:define name="content">
+        <h1>Импорт работников</h1>
+        <h:messages/>
+
+        <h:form id="importForm" enctype="multipart/form-data">
+            <h:outputLabel for="file" value="JSON-файл"/>
+            <h:inputFile id="file"
+                         value="#{workerImportBean.file}"
+                         required="true"
+                         requiredMessage="Выберите JSON-файл"/>
+            <h:commandButton value="Импортировать"
+                             action="#{workerImportBean.upload}"/>
+        </h:form>
+    </ui:define>
+</ui:composition>

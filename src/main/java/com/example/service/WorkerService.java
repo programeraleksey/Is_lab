@@ -77,6 +77,10 @@ public class WorkerService extends BaseService<Worker, Integer> {
     private void attachRelations(Worker worker) {
         worker.setCoordinates(managed(worker.getCoordinates(), coordinatesService));
 
+        if (worker.getCoordinates().getId() == null) {
+            coordinatesService.checkUniqueMult(worker.getCoordinates());
+        }
+
         Organization organization = managed(worker.getOrganization(), organizationService);
         if (organization != null && organization.getId() == null) {
             Address address = managed(organization.getOfficialAddress(), addressService);

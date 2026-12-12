@@ -19,6 +19,7 @@ public final class ErrorMessages {
 
     public static String describe(Throwable e) {
         LOG.log(Level.SEVERE, "Необработанная ошибка", e);
+        boolean transactionSystemFailure = false;
 
         for (Throwable t = e; t != null; t = next(t)) {
             if (t instanceof ConstraintViolationException cve) {
@@ -33,10 +34,12 @@ public final class ErrorMessages {
                 }
             }
             if (t instanceof SystemException || t instanceof XAException) {
-                return DB_UNAVAILABLE;
+                transactionSystemFailure = true;
             }
         }
-        return "Внутренняя ошибка сервера. Попробуйте позже";
+        return transactionSystemFailure
+                ? DB_UNAVAILABLE
+                : "Внутренняя ошибка сервера. Попробуйте позже";
     }
 
     private static Throwable next(Throwable t) {
@@ -57,6 +60,7 @@ public final class ErrorMessages {
             case "23503" -> "Связанный объект не найден или используется другими объектами";
             case "23502" -> "Не заполнено обязательное поле";
             case "23514" -> "Значение не прошло проверку базы данных";
+            case "40001" -> "Данные изменились во время сохранения. Попробуйте сохранить ещё раз.";
             default -> null;
         };
     }
