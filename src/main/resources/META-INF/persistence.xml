@@ -13,6 +13,7 @@
         <class>com.example.entity.Person</class>
         <class>com.example.entity.Worker</class>
         <class>com.example.entity.ZonedDateTimeConverter</class>
+        <class>com.example.entity.ImportHistoryEntry</class>
         <exclude-unlisted-classes>false</exclude-unlisted-classes>
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action" value="create"/>

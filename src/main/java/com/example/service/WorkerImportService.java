@@ -3,9 +3,17 @@ package com.example.service;
 import com.example.dto.WorkerImportRow;
 import com.example.entity.*;
 import com.example.exception.InvalidOperationException;
+import com.example.service.event.ImportHistoryChanged;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+
+import com.example.entity.ImportHistoryEntry;
+import com.example.repository.ImportHistoryRepository;
+import jakarta.security.enterprise.SecurityContext;
+import java.security.Principal;
+import java.util.List;
 
 @ApplicationScoped
 public class WorkerImportService {
@@ -13,13 +21,30 @@ public class WorkerImportService {
     @Inject
     private WorkerService workerService;
 
+    @Inject
+    private ImportHistoryRepository importHistoryRepository;
+
+    @Inject
+    private SecurityContext securityContext;
+
+    @Inject
+    private Event<ImportHistoryChanged> importHistoryChanged;
+
     @Transactional
     public int importWorkers(WorkerImportRow[] rows) {
+        Principal caller = securityContext.getCallerPrincipal();
+        if (caller == null) {
+            throw new InvalidOperationException("Для импорта нужно войти в систему");
+        }
+
         for (int i = 0; i < rows.length; i++) {
             Worker worker = toWorker(rows[i], i + 1);
             workerService.create(worker);
         }
 
+        importHistoryRepository.save(
+                new ImportHistoryEntry(caller.getName(), true, rows.length));
+        importHistoryChanged.fire(new ImportHistoryChanged());
         return rows.length;
     }
 
@@ -101,5 +126,30 @@ public class WorkerImportService {
         }
 
         return new Location(row.x, row.y, row.z, row.name);
+    }
+
+    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    public void recordFailedImport() {
+        Principal caller = securityContext.getCallerPrincipal();
+        if (caller == null) {
+            throw new InvalidOperationException("Для импорта нужно войти в систему");
+        }
+
+        importHistoryRepository.save(
+                new ImportHistoryEntry(caller.getName(), false, null));
+        importHistoryChanged.fire(new ImportHistoryChanged());
+    }
+
+    public List<ImportHistoryEntry> findVisibleHistory() {
+        Principal caller = securityContext.getCallerPrincipal();
+        if (caller == null) {
+            throw new InvalidOperationException("Для просмотра истории нужно войти в систему");
+        }
+
+        if (securityContext.isCallerInRole("ADMIN")) {
+            return importHistoryRepository.findAll();
+        }
+
+        return importHistoryRepository.findByUsername(caller.getName());
     }
 }

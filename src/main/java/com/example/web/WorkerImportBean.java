@@ -33,40 +33,48 @@ public class WorkerImportBean {
     }
 
     public String upload() {
-        FacesContext context = FacesContext.getCurrentInstance();
         WorkerImportRow[] rows;
+        int count;
 
         try (InputStream input = file.getInputStream();
              Jsonb jsonb = JsonbBuilder.create()) {
             rows = jsonb.fromJson(input, WorkerImportRow[].class);
         } catch (JsonbException e) {
-            context.addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_ERROR, "Ожидается JSON-массив работников", null));
-            return null;
+            return failImport("Ожидается JSON-массив работников");
         } catch (Exception e) {
-            context.addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_ERROR, ErrorMessages.describe(e), null));
-            return null;
+            return failImport(ErrorMessages.describe(e));
         }
 
         if (rows == null) {
-            context.addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_ERROR, "Ожидается JSON-массив работников", null));
-            return null;
+            return failImport("Ожидается JSON-массив работников");
         }
 
         try {
-            int count = workerImportService.importWorkers(rows);
-            context.addMessage(null, new FacesMessage("Добавлено работников: " + count));
-            context.getExternalContext().getFlash().setKeepMessages(true);
-            return "/pages/index?faces-redirect=true";
+            count = workerImportService.importWorkers(rows);
         } catch (BusinessException e) {
-            context.addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
+            return failImport(e.getMessage());
         } catch (RuntimeException e) {
-            context.addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_ERROR, ErrorMessages.describe(e), null));
+            return failImport(ErrorMessages.describe(e));
         }
+        FacesContext context = FacesContext.getCurrentInstance();
+        context.addMessage(null, new FacesMessage("Добавлено работников: " + count));
+        context.getExternalContext().getFlash().setKeepMessages(true);
+        return "/pages/index?faces-redirect=true";
+    }
+
+    private String failImport(String message) {
+        FacesContext context = FacesContext.getCurrentInstance();
+        context.addMessage(null, new FacesMessage(
+                FacesMessage.SEVERITY_ERROR, message, null));
+
+        try {
+            workerImportService.recordFailedImport();
+        } catch (RuntimeException e) {
+            ErrorMessages.describe(e);
+            context.addMessage(null, new FacesMessage(
+                    FacesMessage.SEVERITY_ERROR, "Не удалось записать ошибку в историю", null));
+        }
+
         return null;
     }
 }

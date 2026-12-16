@@ -1,4 +1,4 @@
-package com.example.web;
+package com.example.web.notifier;
 
 import com.example.service.event.WorkersChanged;
 import jakarta.enterprise.context.ApplicationScoped;

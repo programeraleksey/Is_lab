@@ -1,0 +1,42 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/templates/main.xhtml">
+
+    <ui:define name="title">История импорта</ui:define>
+
+    <ui:define name="content">
+
+        <h1>История импорта</h1>
+        <h:form id="historyForm">
+        <f:websocket channel="importHistory">
+            <f:ajax event="updated" render=":historyForm:historyBlock"/>
+        </f:websocket>
+        <h:panelGroup id="historyBlock" layout="block">
+        <h:outputText value="Операций импорта пока нет."
+                      rendered="#{empty importHistoryBean.entries}"/>
+
+        <h:dataTable value="#{importHistoryBean.entries}" var="entry"
+                     rendered="#{not empty importHistoryBean.entries}">
+            <h:column>
+                <f:facet name="header">ID</f:facet>
+                <h:outputText value="#{entry.id}"/>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Статус</f:facet>
+                <h:outputText value="#{entry.successful ? 'Успешно' : 'Ошибка'}"/>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Пользователь</f:facet>
+                <h:outputText value="#{entry.username}"/>
+            </h:column>
+            <h:column>
+                <f:facet name="header">Добавлено работников</f:facet>
+                <h:outputText value="#{entry.workerCount}" rendered="#{entry.successful}"/>
+            </h:column>
+        </h:dataTable>
+        </h:panelGroup>
+        </h:form>
+    </ui:define>
+</ui:composition>
