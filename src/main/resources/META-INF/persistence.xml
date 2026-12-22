@@ -16,11 +16,12 @@
         <class>com.example.entity.ImportHistoryEntry</class>
         <exclude-unlisted-classes>false</exclude-unlisted-classes>
         <properties>
-            <property name="jakarta.persistence.schema-generation.database.action" value="create"/>
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
             <property name="jakarta.persistence.schema-generation.create-source" value="metadata-then-script"/>
             <property name="jakarta.persistence.schema-generation.create-script-source" value="META-INF/sql/checkers.sql"/>
             <property name="eclipselink.logging.level.sql" value="FINE"/>
             <property name="eclipselink.logging.parameters" value="true"/>
+            <property name="eclipselink.transaction.join-existing" value="true"/>
         </properties>
     </persistence-unit>
 </persistence>
