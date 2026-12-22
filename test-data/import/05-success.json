@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Проверка импорта 2",
+    "salary": 65000,
+    "rating": 5,
+    "startDate": "2026-01-12",
+    "endDate": "2026-11-30T18:00:00+03:00",
+    "position": "DEVELOPER",
+    "coordinates": { "x": 17, "y": 1000345 },
+    "organization": {
+      "fullName": "Организация для проверки импорта",
+      "annualTurnover": 1200000,
+      "employeesCount": 18,
+      "rating": 7,
+      "officialAddress": {
+        "street": "Садовая, 12",
+        "town": { "name": "Санкт-Петербург", "x": 59, "y": 30.3, "z": 12 }
+      }
+    },
+    "person": {
+      "eyeColor": "BROWN",
+      "hairColor": "YELLOW",
+      "birthday": "1998-04-15T10:30:00",
+      "nationality": "GERMANY",
+      "location": { "name": "Место проживания", "x": 60, "y": 30.4, "z": 15 }
+    }
+  },
+  {
+    "name": "Проверка импорта 1",
+    "salary": 58000,
+    "rating": 4,
+    "startDate": "2026-02-02",
+    "coordinates": { "x": 19, "y": 7865 }
+  }
+]
